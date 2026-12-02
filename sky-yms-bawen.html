@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORM PENDAFTARAN SKY YMS BAWEN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#145da0;--navy:#10385f;--bg:#f3f6fa;--line:#dce4ed;--ink:#172b43;--muted:#60748a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#1879b9);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:18px}.brand{font-size:12px;letter-spacing:2px;font-weight:800;opacity:.85}.hero{font-size:27px;font-weight:850;margin:7px 0}.sub{opacity:.9}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.tab,button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}.tab{background:white;color:var(--blue);border:1px solid var(--line)}.tab.active,.primary{background:var(--blue);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 5px 18px #173b5b0b;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}input,textarea,select{width:100%;border:1px solid #cbd7e3;border-radius:9px;padding:11px;font:inherit;color:var(--ink);background:white}textarea{min-height:100px;resize:vertical}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.secondary{background:#edf3f8;color:#24425e;border:1px solid var(--line)}.danger{background:#fff0f0;color:#b42318;border:1px solid #f4cccc}
+.note{font-size:13px;color:var(--muted);margin-top:12px}.msg{padding:11px;border-radius:9px;margin-top:12px;background:#eef6ff;color:#174c7e;display:none;white-space:pre-wrap}.msg.error{background:#fff0f0;color:#a32121}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{background:#f3f7fb;border:1px solid var(--line);padding:13px;border-radius:11px}.stat b{display:block;font-size:24px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{background:#f3f7fb}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#eef3f8;font-size:12px;font-weight:700}.small{font-size:12px;color:var(--muted)}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.stats{grid-template-columns:1fr 1fr}.hero{font-size:23px}.panel{padding:15px}}
+@media print{header,.tabs,#publicPanel,#loginPanel,.no-print{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0}#adminPanel{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">SKY YMS BAWEN</div><div class="hero">FORM PENDAFTARAN</div><div class="sub">Pendaftaran Service Sepeda Motor</div></div></header>
+<main class="wrap">
+<div class="tabs no-print"><button class="tab active" id="tabPublic">Pendaftaran Pelanggan</button><button class="tab" id="tabAdmin">Login Admin</button></div>
+<section class="panel" id="publicPanel">
+<h2>🛵 Form Pendaftaran Service</h2>
+<form id="registerForm">
+<div class="grid">
+<div><label for="lokasi">Lokasi</label><input id="lokasi" value="SKY YMS BAWEN" required maxlength="120"></div>
+<div><label for="tanggal">Tanggal</label><input id="tanggal" type="date" required></div>
+<div><label for="nama">Nama pelanggan</label><input id="nama" required maxlength="120" autocomplete="name"></div>
+<div><label for="hp">No. HP</label><input id="hp" type="tel" required maxlength="25" autocomplete="tel"></div>
+<div><label for="motor">Type motor</label><input id="motor" required maxlength="100" placeholder="Contoh: NMAX, Aerox, Fazzio"></div>
+<div><label for="polisi">No. polisi</label><input id="polisi" required maxlength="20" placeholder="Contoh: H 1234 ABC" style="text-transform:uppercase"></div>
+<div class="full"><label for="keluhan">Keluhan</label><textarea id="keluhan" required maxlength="2000" placeholder="Ceritakan keluhan atau kerusakan motor..."></textarea></div>
+</div>
+<div class="actions"><button class="primary" id="submitBtn" type="submit">Kirim Pendaftaran</button><button class="secondary" type="reset">Reset</button></div>
+<div class="msg" id="publicMsg" role="status"></div>
+</form>
+<p class="note">Data pendaftaran dikirim langsung ke database online SKY YMS BAWEN. Mohon periksa kembali nomor HP dan nomor polisi sebelum mengirim.</p>
+</section>
+<section class="panel hidden" id="loginPanel">
+<h2>🔐 Login Admin</h2>
+<form id="loginForm"><div class="grid">
+<div class="full"><label for="email">Email admin</label><input id="email" type="email" required autocomplete="username"></div>
+<div class="full"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+</div><div class="actions"><button class="primary" type="submit">Login</button></div><div class="msg" id="loginMsg"></div></form>
+<p class="note">Hanya akun yang sudah didaftarkan pada tabel admin_users yang dapat membuka dashboard.</p>
+</section>
+<section class="panel hidden" id="adminPanel">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2>📋 Dashboard Admin</h2><div class="actions no-print" style="margin:0"><button class="secondary" id="refreshBtn">Muat ulang</button><button class="secondary" id="csvBtn">Ekspor CSV</button><button class="secondary" id="printBtn">Cetak</button><button class="danger" id="logoutBtn">Keluar</button></div></div>
+<div class="stats"><div class="stat"><span class="small">Total data</span><b id="countAll">0</b></div><div class="stat"><span class="small">Menunggu</span><b id="countWait">0</b></div><div class="stat"><span class="small">Dikerjakan</span><b id="countWork">0</b></div></div>
+<div class="no-print" style="margin-bottom:12px"><label for="filter">Cari pelanggan / nomor polisi</label><input id="filter" placeholder="Ketik nama, HP, atau nomor polisi..."></div>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Kode antrean</th><th>Tanggal</th><th>Pelanggan</th><th>Motor / Polisi</th><th>Keluhan</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="dataRows"><tr><td colspan="8">Belum ada data.</td></tr></tbody></table></div>
+<p class="note">Dashboard hanya menampilkan data setelah admin berhasil login dan lolos pemeriksaan admin_users.</p>
+</section>
+</main>
+<script>
+(() => {
+ const SUPABASE_URL = 'https://nyxzsgqbnszmpigbbqgt.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0gwM9pLEPQ-N4Mnawq-8Pg_sBZ-ElX6';
+ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ const $ = id => document.getElementById(id);
+ let allRows = [];
+ const localDate = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+ $('tanggal').value=localDate();
+ const show = (id,msg,isError=false) => { const el=$(id); el.textContent=msg; el.className='msg'+(isError?' error':''); el.style.display='block'; };
+ const hide = id => { $(id).style.display='none'; };
+ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function tab(which){
+  const pub=which==='public'; $('publicPanel').classList.toggle('hidden',!pub);
+  $('loginPanel').classList.toggle('hidden',pub); $('adminPanel').classList.add('hidden');
+  $('tabPublic').classList.toggle('active',pub); $('tabAdmin').classList.toggle('active',!pub);
+ }
+ $('tabPublic').onclick=()=>tab('public'); $('tabAdmin').onclick=()=>tab('admin');
+ $('registerForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const btn=$('submitBtn'); btn.disabled=true; btn.textContent='Mengirim...'; hide('publicMsg');
+  const payload={p_lokasi:$('lokasi').value.trim(),p_tanggal:$('tanggal').value,p_nama:$('nama').value.trim(),p_no_hp:$('hp').value.trim(),p_type_motor:$('motor').value.trim(),p_no_polisi:$('polisi').value.trim().toUpperCase(),p_keluhan:$('keluhan').value.trim()};
+  try{
+   const {data,error}=await client.rpc('daftar_service',payload);
+   if(error) throw error;
+   show('publicMsg','Pendaftaran berhasil!\nNomor antrean Anda: '+data+'\nSilakan simpan nomor ini untuk ditunjukkan saat datang service.');
+   $('registerForm').reset(); $('tanggal').value=localDate(); $('lokasi').value='SKY YMS BAWEN';
+  }catch(err){show('publicMsg','Pendaftaran belum berhasil: '+(err.message||'Periksa koneksi dan pengaturan database.'),true);}
+  finally{btn.disabled=false;btn.textContent='Kirim Pendaftaran';}
+ });
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); hide('loginMsg');
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){show('loginMsg','Login gagal: '+error.message,true);return;}
+  const {data:admin,error:checkError}=await client.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
+  if(checkError||!admin){await client.auth.signOut();show('loginMsg','Akun berhasil login, tetapi belum terdaftar sebagai admin. Periksa tabel admin_users.',true);return;}
+  $('loginPanel').classList.add('hidden');$('publicPanel').classList.add('hidden');$('adminPanel').classList.remove('hidden');
+  $('tabPublic').classList.remove('active');$('tabAdmin').classList.add('active'); await loadRows();
+ });
+ async function loadRows(){
+  $('dataRows').innerHTML='<tr><td colspan="8">Memuat data...</td></tr>';
+  const {data,error}=await client.from('pendaftaran_service').select('*').order('created_at',{ascending:false});
+  if(error){$('dataRows').innerHTML='<tr><td colspan="8">Gagal memuat: '+esc(error.message)+'</td></tr>';return;}
+  allRows=data||[]; $('countAll').textContent=allRows.length;
+  $('countWait').textContent=allRows.filter(r=>r.status==='Menunggu').length;
+  $('countWork').textContent=allRows.filter(r=>r.status==='Dikerjakan').length;
+  renderRows();
+ }
+ function renderRows(){
+  const q=$('filter').value.toLowerCase();
+  const rows=allRows.filter(r=>[r.nama,r.no_hp,r.no_polisi,r.type_motor,r.kode_pendaftaran].join(' ').toLowerCase().includes(q));
+  $('dataRows').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.kode_pendaftaran)}</b></td><td>${esc(r.tanggal)}</td><td><b>${esc(r.nama)}</b><br>${esc(r.no_hp)}</td><td>${esc(r.type_motor)}<br><b>${esc(r.no_polisi)}</b></td><td>${esc(r.keluhan)}</td><td><span class="pill">${esc(r.status)}</span></td><td class="no-print"><select data-status="${r.id}" aria-label="Ubah status"><option ${r.status==='Menunggu'?'selected':''}>Menunggu</option><option ${r.status==='Dikerjakan'?'selected':''}>Dikerjakan</option><option ${r.status==='Selesai'?'selected':''}>Selesai</option></select><button class="danger" data-delete="${r.id}" style="margin-top:5px">Hapus</button></td></tr>`).join(''):'<tr><td colspan="8">Tidak ada data yang cocok.</td></tr>';
+ }
+ $('dataRows').addEventListener('change',async e=>{
+  const id=e.target.dataset.status;if(!id)return;
+  const {error}=await client.from('pendaftaran_service').update({status:e.target.value}).eq('id',Number(id));
+  if(error){alert('Gagal mengubah status: '+error.message);await loadRows();}else await loadRows();
+ });
+ $('dataRows').addEventListener('click',async e=>{
+  const id=e.target.dataset.delete;if(!id)return;
+  if(!confirm('Hapus data pendaftaran ini?'))return;
+  const {error}=await client.from('pendaftaran_service').delete().eq('id',Number(id));
+  if(error)alert('Gagal menghapus: '+error.message);await loadRows();
+ });
+ $('filter').addEventListener('input',renderRows); $('refreshBtn').onclick=loadRows;
+ $('logoutBtn').onclick=async()=>{await client.auth.signOut();allRows=[];tab('public');};
+ $('printBtn').onclick=()=>window.print();
+ $('csvBtn').onclick=()=>{
+  const cols=['Kode Antrean','Tanggal','Lokasi','Nama','No HP','Tipe Motor','No Polisi','Keluhan','Status'];
+  const keys=['kode_pendaftaran','tanggal','lokasi','nama','no_hp','type_motor','no_polisi','keluhan','status'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='\uFEFF'+[cols,...allRows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='Laporan_SKY_YMS_BAWEN.csv';a.click();URL.revokeObjectURL(u);
+ };
+ client.auth.onAuthStateChange(async(_event,session)=>{
+  if(!session && !$('adminPanel').classList.contains('hidden')) tab('public');
+ });
+})();
+</script>
+</body></html>
